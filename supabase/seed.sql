@@ -1,0 +1,3 @@
+-- Seed data awal Competitor Intelligence Map — UBSI Surakarta
+-- TODO(Fase 1): Isi data UBSI Surakarta (is_benchmark = true) dan ~8 kampus kompetitor Solo Raya
+-- dengan flag is_sample_data = true sesuai PRD 4.2.
