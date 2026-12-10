@@ -1,26 +1,374 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+/* ============================================================================
+ * Sistem Warna & Theme Engine Light/Dark (UBSI Surakarta Royal/Navy Blue)
+ * - Jangan daftarkan design token warna dengan @property <color> agar re-resolusi
+ *   light-dark() pada subtree & @media print tidak patah.
+ * - Gunakan color-mix(in oklab, ...), dilarang memakai color-mix(in oklch, ...)
+ *   untuk warna netral.
+ * - Jangan animasikan scrollbar-color (menghindari bug kedip WebKit).
+ * ============================================================================ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Raw palette — Aksen Biru UBSI (kontras teks >= 4.5:1 & UI >= 3:1) */
+  --ubsi-brand-light: #123b8a;
+  --ubsi-brand-dark: #78a9ff;
+  --ubsi-brand-fg-light: #ffffff;
+  --ubsi-brand-fg-dark: #07193a;
+
+  --ubsi-bg-light: #f8fafc;
+  --ubsi-bg-dark: #0b1220;
+  --ubsi-surface-light: #ffffff;
+  --ubsi-surface-dark: #111b2e;
+  --ubsi-text-light: #0f172a;
+  --ubsi-text-dark: #f1f5f9;
+  --ubsi-muted-light: #475569;
+  --ubsi-muted-dark: #cbd5e1;
+  --ubsi-border-light: #64748b; /* >= 3:1 terhadap #ffffff */
+  --ubsi-border-dark: #94a3b8;  /* >= 3:1 terhadap #111b2e */
+  --ubsi-danger-light: #b91c1c;
+  --ubsi-danger-dark: #fca5a5;
+  --ubsi-success-light: #15803d;
+  --ubsi-success-dark: #86efac;
+
+  /* Default Light (fallback untuk browser tanpa dukungan light-dark()) */
+  --color-brand: var(--ubsi-brand-light);
+  --color-brand-fg: var(--ubsi-brand-fg-light);
+  --color-bg: var(--ubsi-bg-light);
+  --color-surface: var(--ubsi-surface-light);
+  --color-text: var(--ubsi-text-light);
+  --color-muted: var(--ubsi-muted-light);
+  --color-border: var(--ubsi-border-light);
+  --color-danger: var(--ubsi-danger-light);
+  --color-success: var(--ubsi-success-light);
+  --color-brand-tint: color-mix(in oklab, var(--color-brand) 14%, var(--color-surface));
+  --color-danger-tint: color-mix(in oklab, var(--color-danger) 12%, var(--color-surface));
+  --color-surface-subtle: color-mix(in oklab, var(--color-text) 6%, var(--color-surface));
+  --color-scrollbar-track: #e2e8f0;
+  --color-scrollbar-thumb: #64748b;
+
+  accent-color: var(--color-brand);
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --color-brand: var(--ubsi-brand-dark);
+    --color-brand-fg: var(--ubsi-brand-fg-dark);
+    --color-bg: var(--ubsi-bg-dark);
+    --color-surface: var(--ubsi-surface-dark);
+    --color-text: var(--ubsi-text-dark);
+    --color-muted: var(--ubsi-muted-dark);
+    --color-border: var(--ubsi-border-dark);
+    --color-danger: var(--ubsi-danger-dark);
+    --color-success: var(--ubsi-success-dark);
+    --color-scrollbar-track: #1e293b;
+    --color-scrollbar-thumb: #94a3b8;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@supports not (color: light-dark(white, black)) {
+  @media not print {
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      --color-brand: var(--ubsi-brand-dark);
+      --color-brand-fg: var(--ubsi-brand-fg-dark);
+      --color-bg: var(--ubsi-bg-dark);
+      --color-surface: var(--ubsi-surface-dark);
+      --color-text: var(--ubsi-text-dark);
+      --color-muted: var(--ubsi-muted-dark);
+      --color-border: var(--ubsi-border-dark);
+      --color-danger: var(--ubsi-danger-dark);
+      --color-success: var(--ubsi-success-dark);
+      --color-scrollbar-track: #1e293b;
+      --color-scrollbar-thumb: #94a3b8;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      --color-brand: var(--ubsi-brand-light);
+      --color-brand-fg: var(--ubsi-brand-fg-light);
+      --color-bg: var(--ubsi-bg-light);
+      --color-surface: var(--ubsi-surface-light);
+      --color-text: var(--ubsi-text-light);
+      --color-muted: var(--ubsi-muted-light);
+      --color-border: var(--ubsi-border-light);
+      --color-danger: var(--ubsi-danger-light);
+      --color-success: var(--ubsi-success-light);
+      --color-scrollbar-track: #e2e8f0;
+      --color-scrollbar-thumb: #64748b;
+    }
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --color-brand: light-dark(var(--ubsi-brand-light), var(--ubsi-brand-dark));
+    --color-brand-fg: light-dark(var(--ubsi-brand-fg-light), var(--ubsi-brand-fg-dark));
+    --color-bg: light-dark(var(--ubsi-bg-light), var(--ubsi-bg-dark));
+    --color-surface: light-dark(var(--ubsi-surface-light), var(--ubsi-surface-dark));
+    --color-text: light-dark(var(--ubsi-text-light), var(--ubsi-text-dark));
+    --color-muted: light-dark(var(--ubsi-muted-light), var(--ubsi-muted-dark));
+    --color-border: light-dark(var(--ubsi-border-light), var(--ubsi-border-dark));
+    --color-danger: light-dark(var(--ubsi-danger-light), var(--ubsi-danger-dark));
+    --color-success: light-dark(var(--ubsi-success-light), var(--ubsi-success-dark));
+    --color-scrollbar-track: light-dark(#e2e8f0, #1e293b);
+    --color-scrollbar-thumb: light-dark(#64748b, #94a3b8);
+  }
+}
+
+@media not print {
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  :root::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  :root::-webkit-scrollbar-track {
+    background: var(--color-scrollbar-track);
+  }
+
+  :root::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+  }
+}
+
+/* ============================================================================
+ * Base Styles, Focus Ring, & Target Sentuh (WCAG 2.4.7 & 2.5.8)
+ * ============================================================================ */
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  a,
+  button {
+    min-block-size: 24px;
+    min-inline-size: 24px;
+  }
+
+  input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
+  select,
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    min-block-size: 48px;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1.5px solid var(--color-border);
+  }
+
+  @media (pointer: coarse) {
+    a,
+    button {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+    }
+
+    input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
+    select,
+    textarea {
+      min-block-size: 52px;
+    }
+  }
+}
+
+/* ============================================================================
+ * Utilitas Aksesibilitas (.visually-hidden & Skip Link)
+ * ============================================================================ */
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible,
+.skip-link:active {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-brand);
+  color: var(--color-brand-fg);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 16px color-mix(in oklab, var(--color-text) 25%, transparent);
+}
+
+#main-heading {
+  scroll-margin-top: 4.5rem;
+}
+
+/* ============================================================================
+ * Popover Natif + Polyfill + Progressive Anchor Positioning
+ * ============================================================================ */
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+[popover]:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+
+.account-popover {
+  inline-size: min(20rem, calc(100dvw - 1.5rem));
+  max-block-size: calc(100dvh - 5rem);
+  overflow-y: auto;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px color-mix(in oklab, var(--color-text) 20%, transparent);
+}
+
+@supports (position-area: block-end) {
+  .account-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    margin-block-start: 0.5rem;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .account-popover {
+    position: fixed;
+    inset-block-start: 4rem;
+    inset-inline-end: 1rem;
+    inset-inline-start: auto;
+    inset-block-end: auto;
+    margin: 0;
+  }
+}
+
+/* ============================================================================
+ * Validasi Form Non-Intrusif (:user-invalid + Fallback WeakMap)
+ * ============================================================================ */
+
+.field-error {
+  display: none;
+  align-items: flex-start;
+  gap: 0.375rem;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.field:has(:is(:user-invalid, .user-invalid-fallback, .field-server-invalid))
+  .field-error {
+  display: flex;
+}
+
+:is(input, select, textarea):is(
+  :user-invalid,
+  .user-invalid-fallback,
+  .field-server-invalid
+) {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-tint);
+}
+
+:is(input, select, textarea):is(:user-valid, .user-valid-fallback):not(
+  .field-server-invalid
+) {
+  border-color: var(--color-success);
+}
+
+/* ============================================================================
+ * Print Light Mode (@media print)
+ * ============================================================================ */
+
+@media print {
+  :root,
+  body {
+    color-scheme: only light !important;
+    --color-brand: var(--ubsi-brand-light);
+    --color-brand-fg: var(--ubsi-brand-fg-light);
+    --color-bg: var(--ubsi-bg-light);
+    --color-surface: var(--ubsi-surface-light);
+    --color-text: var(--ubsi-text-light);
+    --color-muted: var(--ubsi-muted-light);
+    --color-border: var(--ubsi-border-light);
+    --color-danger: var(--ubsi-danger-light);
+    --color-success: var(--ubsi-success-light);
+    background-color: var(--ubsi-bg-light);
+    color: var(--ubsi-text-light);
+    accent-color: var(--ubsi-brand-light);
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+ * Windows High Contrast Mode (@media (forced-colors: active))
+ * ============================================================================ */
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .surface-card,
+  .account-popover,
+  .notice-banner,
+  button,
+  input,
+  select,
+  textarea {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .app-header {
+    border-block-end: 1px solid CanvasText;
+  }
+
+  .nav-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
