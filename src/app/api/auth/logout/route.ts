@@ -1,14 +1,28 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import {
+  createFetchMetadataForbiddenResponse,
+  FETCH_METADATA_VARY,
+  validateFetchMetadata,
+} from "@/lib/security/fetch-metadata";
+import { createClient } from "@/lib/supabase/server";
 
-export async function POST() {
-  // TODO(Fase 1): Validasi Fetch Metadata (Sec-Fetch-Site/Mode/Dest),
-  // hapus sesi Supabase SSR, dan kembalikan Clear-Site-Data sesuai PRD US-01 & 4.4.
+export async function POST(request: NextRequest) {
+  const fetchCheck = validateFetchMetadata(request);
+  if (!fetchCheck.allowed) {
+    return createFetchMetadataForbiddenResponse();
+  }
+
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+
   return NextResponse.json(
-    { ok: false, message: "Logout endpoint belum diimplementasikan." },
+    { ok: true },
     {
-      status: 501,
+      status: 200,
       headers: {
-        Vary: "Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site",
+        "Clear-Site-Data": '"cookies", "storage", "cache"',
+        Vary: FETCH_METADATA_VARY,
+        "Cache-Control": "no-store",
       },
     },
   );

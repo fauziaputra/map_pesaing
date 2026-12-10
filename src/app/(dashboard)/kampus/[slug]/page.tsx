@@ -16,7 +16,7 @@ export default async function CampusDetailPage({
 
   return (
     <main className="flex flex-1 flex-col p-8">
-      <h1 tabIndex={-1} className="text-2xl font-semibold">
+      <h1 id="main-heading" tabIndex={-1} className="text-2xl font-semibold">
         Detail Analitik Kampus: {slug}
       </h1>
     </main>
