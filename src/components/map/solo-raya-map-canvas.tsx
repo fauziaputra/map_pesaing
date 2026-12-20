@@ -16,7 +16,9 @@ import {
   type ThemePreference,
 } from "@/lib/theme";
 
-const DEFAULT_MAP_CENTER: [number, number] = [-7.5476, 110.8248];
+const DEFAULT_MAP_CENTER: [number, number] = [
+  -7.54845208905361, 110.83016643280881,
+];
 const DEFAULT_MAP_ZOOM = 12;
 
 const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim() ?? "";
