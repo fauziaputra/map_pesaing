@@ -54,27 +54,31 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", cspHeader);
 
-  // 3. Refresh sesi Supabase sambil mempertahankan requestHeaders (x-nonce & CSP)
-  const { supabaseResponse, claims } = await updateSession(
-    request,
-    requestHeaders,
-  );
+  // 3. Refresh sesi Supabase & tegakkan session timeout sambil mempertahankan requestHeaders (x-nonce & CSP)
+  const { supabaseResponse, claims, sessionExpiredReason } =
+    await updateSession(request, requestHeaders);
 
-  const isPublicRoute = pathname === "/login" || isCspReportRoute;
+  const isLogoutRoute = pathname === "/api/auth/logout";
+  const isPublicRoute =
+    pathname === "/login" || isCspReportRoute || isLogoutRoute;
 
   // 4. Penegakan Auth Guard untuk rute privat
   if (!claims && !isPublicRoute) {
     if (isApiRoute) {
-      const unauthorizedResponse = NextResponse.json(
-        { error: "Unauthorized" },
-        {
-          status: 401,
-          headers: {
-            Vary: FETCH_METADATA_VARY,
-            "Cache-Control": "no-store",
-          },
+      const unauthorizedBody = sessionExpiredReason
+        ? {
+            error: "Sesi Anda telah berakhir. Silakan masuk kembali.",
+            code: "session_expired",
+            reason: sessionExpiredReason,
+          }
+        : { error: "Unauthorized" };
+      const unauthorizedResponse = NextResponse.json(unauthorizedBody, {
+        status: 401,
+        headers: {
+          Vary: FETCH_METADATA_VARY,
+          "Cache-Control": "no-store",
         },
-      );
+      });
       copyCookiesAndCacheHeaders(supabaseResponse, unauthorizedResponse);
       return applySecurityHeaders(unauthorizedResponse, securityHeaderOptions);
     }
@@ -84,6 +88,25 @@ export async function proxy(request: NextRequest) {
     loginUrl.pathname = "/login";
     loginUrl.search = "";
     loginUrl.searchParams.set("next", nextTarget);
+    if (sessionExpiredReason) {
+      loginUrl.searchParams.set("reason", sessionExpiredReason);
+    }
+
+    const redirectResponse = NextResponse.redirect(loginUrl, { status: 302 });
+    copyCookiesAndCacheHeaders(supabaseResponse, redirectResponse);
+    return applySecurityHeaders(redirectResponse, securityHeaderOptions);
+  }
+
+  // 4b. Bila pengguna langsung membuka /login saat sesi lama baru kedaluwarsa,
+  // teruskan reason agar banner status tampil (cookie sudah dihapus pada response ini).
+  if (
+    pathname === "/login" &&
+    !claims &&
+    sessionExpiredReason &&
+    !request.nextUrl.searchParams.has("reason")
+  ) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.searchParams.set("reason", sessionExpiredReason);
 
     const redirectResponse = NextResponse.redirect(loginUrl, { status: 302 });
     copyCookiesAndCacheHeaders(supabaseResponse, redirectResponse);

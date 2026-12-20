@@ -4,6 +4,10 @@ import {
   FETCH_METADATA_VARY,
   validateFetchMetadata,
 } from "@/lib/security/fetch-metadata";
+import {
+  getExpiredSessionMetaCookieOptions,
+  SESSION_META_COOKIE_NAME,
+} from "@/lib/security/session-timeout";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: NextRequest) {
@@ -12,10 +16,14 @@ export async function POST(request: NextRequest) {
     return createFetchMetadataForbiddenResponse();
   }
 
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  try {
+    const supabase = await createClient();
+    await supabase.auth.signOut({ scope: "local" });
+  } catch {
+    // Tetap lanjutkan pembersihan cookie & Clear-Site-Data meski sesi sudah kedaluwarsa/offline
+  }
 
-  return NextResponse.json(
+  const response = NextResponse.json(
     { ok: true },
     {
       status: 200,
@@ -26,4 +34,12 @@ export async function POST(request: NextRequest) {
       },
     },
   );
+
+  response.cookies.set(
+    SESSION_META_COOKIE_NAME,
+    "",
+    getExpiredSessionMetaCookieOptions(),
+  );
+
+  return response;
 }
