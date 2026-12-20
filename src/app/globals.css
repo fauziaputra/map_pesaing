@@ -37,6 +37,18 @@
   --ubsi-danger-dark: #fca5a5;
   --ubsi-success-light: #15803d;
   --ubsi-success-dark: #86efac;
+  --ubsi-ptn-bg-light: #ccfbf1;
+  --ubsi-ptn-bg-dark: #134e4a;
+  --ubsi-ptn-fg-light: #115e59;
+  --ubsi-ptn-fg-dark: #ccfbf1;
+  --ubsi-ptn-border-light: #0f766e;
+  --ubsi-ptn-border-dark: #5eead4;
+  --ubsi-pts-bg-light: #fef3c7;
+  --ubsi-pts-bg-dark: #451a03;
+  --ubsi-pts-fg-light: #92400e;
+  --ubsi-pts-fg-dark: #fde68a;
+  --ubsi-pts-border-light: #b45309;
+  --ubsi-pts-border-dark: #fbbf24;
 
   /* Default Light (fallback untuk browser tanpa dukungan light-dark()) */
   --color-brand: var(--ubsi-brand-light);
@@ -48,6 +60,12 @@
   --color-border: var(--ubsi-border-light);
   --color-danger: var(--ubsi-danger-light);
   --color-success: var(--ubsi-success-light);
+  --color-ptn-bg: var(--ubsi-ptn-bg-light);
+  --color-ptn-fg: var(--ubsi-ptn-fg-light);
+  --color-ptn-border: var(--ubsi-ptn-border-light);
+  --color-pts-bg: var(--ubsi-pts-bg-light);
+  --color-pts-fg: var(--ubsi-pts-fg-light);
+  --color-pts-border: var(--ubsi-pts-border-light);
   --color-brand-tint: color-mix(in oklab, var(--color-brand) 14%, var(--color-surface));
   --color-danger-tint: color-mix(in oklab, var(--color-danger) 12%, var(--color-surface));
   --color-surface-subtle: color-mix(in oklab, var(--color-text) 6%, var(--color-surface));
@@ -69,6 +87,12 @@
     --color-border: var(--ubsi-border-dark);
     --color-danger: var(--ubsi-danger-dark);
     --color-success: var(--ubsi-success-dark);
+    --color-ptn-bg: var(--ubsi-ptn-bg-dark);
+    --color-ptn-fg: var(--ubsi-ptn-fg-dark);
+    --color-ptn-border: var(--ubsi-ptn-border-dark);
+    --color-pts-bg: var(--ubsi-pts-bg-dark);
+    --color-pts-fg: var(--ubsi-pts-fg-dark);
+    --color-pts-border: var(--ubsi-pts-border-dark);
     --color-scrollbar-track: #1e293b;
     --color-scrollbar-thumb: #94a3b8;
   }
@@ -86,6 +110,12 @@
       --color-border: var(--ubsi-border-dark);
       --color-danger: var(--ubsi-danger-dark);
       --color-success: var(--ubsi-success-dark);
+      --color-ptn-bg: var(--ubsi-ptn-bg-dark);
+      --color-ptn-fg: var(--ubsi-ptn-fg-dark);
+      --color-ptn-border: var(--ubsi-ptn-border-dark);
+      --color-pts-bg: var(--ubsi-pts-bg-dark);
+      --color-pts-fg: var(--ubsi-pts-fg-dark);
+      --color-pts-border: var(--ubsi-pts-border-dark);
       --color-scrollbar-track: #1e293b;
       --color-scrollbar-thumb: #94a3b8;
     }
@@ -100,6 +130,12 @@
       --color-border: var(--ubsi-border-light);
       --color-danger: var(--ubsi-danger-light);
       --color-success: var(--ubsi-success-light);
+      --color-ptn-bg: var(--ubsi-ptn-bg-light);
+      --color-ptn-fg: var(--ubsi-ptn-fg-light);
+      --color-ptn-border: var(--ubsi-ptn-border-light);
+      --color-pts-bg: var(--ubsi-pts-bg-light);
+      --color-pts-fg: var(--ubsi-pts-fg-light);
+      --color-pts-border: var(--ubsi-pts-border-light);
       --color-scrollbar-track: #e2e8f0;
       --color-scrollbar-thumb: #64748b;
     }
@@ -117,6 +153,12 @@
     --color-border: light-dark(var(--ubsi-border-light), var(--ubsi-border-dark));
     --color-danger: light-dark(var(--ubsi-danger-light), var(--ubsi-danger-dark));
     --color-success: light-dark(var(--ubsi-success-light), var(--ubsi-success-dark));
+    --color-ptn-bg: light-dark(var(--ubsi-ptn-bg-light), var(--ubsi-ptn-bg-dark));
+    --color-ptn-fg: light-dark(var(--ubsi-ptn-fg-light), var(--ubsi-ptn-fg-dark));
+    --color-ptn-border: light-dark(var(--ubsi-ptn-border-light), var(--ubsi-ptn-border-dark));
+    --color-pts-bg: light-dark(var(--ubsi-pts-bg-light), var(--ubsi-pts-bg-dark));
+    --color-pts-fg: light-dark(var(--ubsi-pts-fg-light), var(--ubsi-pts-fg-dark));
+    --color-pts-border: light-dark(var(--ubsi-pts-border-light), var(--ubsi-pts-border-dark));
     --color-scrollbar-track: light-dark(#e2e8f0, #1e293b);
     --color-scrollbar-thumb: light-dark(#64748b, #94a3b8);
   }
@@ -316,6 +358,215 @@
 }
 
 /* ============================================================================
+ * Peta Interaktif Solo Raya (Leaflet Containment, Theme Sync, & Pop-up)
+ * - Spesifisitas di-scope ke .map-widget-container agar selalu mengalahkan
+ *   rule unlayered leaflet/dist/leaflet.css terlepas dari urutan bundle CSS.
+ * ============================================================================ */
+
+.map-widget-container {
+  contain: layout style paint;
+  container-type: inline-size;
+  z-index: 0;
+}
+
+.map-widget-container .leaflet-container {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.map-widget-container .leaflet-popup-content-wrapper {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 32px color-mix(in oklab, var(--color-text) 22%, transparent);
+}
+
+.map-widget-container .leaflet-popup-tip {
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: none;
+}
+
+.map-widget-container .leaflet-popup-content {
+  margin: 0.875rem 1.75rem 0.875rem 1rem;
+  line-height: 1.45;
+  font-size: 0.875rem;
+}
+
+.map-widget-container .leaflet-popup-content p {
+  margin: 0;
+}
+
+.map-widget-container .leaflet-container a.leaflet-popup-close-button {
+  top: 0.375rem;
+  right: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 0.375rem;
+  color: var(--color-muted);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.map-widget-container .leaflet-container a.leaflet-popup-close-button:hover,
+.map-widget-container .leaflet-container a.leaflet-popup-close-button:focus-visible {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text);
+}
+
+.map-widget-container .leaflet-tooltip {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--color-text) 18%, transparent);
+}
+
+.map-widget-container .leaflet-tooltip-top::before {
+  border-top-color: var(--color-surface);
+}
+
+.map-widget-container .leaflet-tooltip-bottom::before {
+  border-bottom-color: var(--color-surface);
+}
+
+.map-widget-container .leaflet-tooltip-left::before {
+  border-left-color: var(--color-surface);
+}
+
+.map-widget-container .leaflet-tooltip-right::before {
+  border-right-color: var(--color-surface);
+}
+
+.map-widget-container .leaflet-tooltip.ubsi-benchmark-tooltip {
+  background-color: var(--color-brand);
+  color: var(--color-brand-fg);
+  border-color: var(--color-brand-fg);
+}
+
+.map-widget-container .leaflet-tooltip-top.ubsi-benchmark-tooltip::before {
+  border-top-color: var(--color-brand);
+}
+
+.map-widget-container .leaflet-bar {
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--color-text) 18%, transparent);
+}
+
+.map-widget-container .leaflet-control-zoom a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  line-height: 1;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.map-widget-container .leaflet-control-zoom a:last-child {
+  border-bottom: none;
+}
+
+.map-widget-container .leaflet-control-zoom a:hover,
+.map-widget-container .leaflet-control-zoom a:focus-visible {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-brand);
+}
+
+.map-widget-container .leaflet-control-zoom a.leaflet-disabled {
+  background-color: var(--color-surface);
+  color: var(--color-muted);
+  opacity: 0.6;
+}
+
+@media (pointer: coarse) {
+  .map-widget-container .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+  }
+
+  .map-widget-container .leaflet-container a.leaflet-popup-close-button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.map-widget-container .leaflet-container .leaflet-control-attribution {
+  background-color: color-mix(in oklab, var(--color-surface) 92%, transparent);
+  color: var(--color-text);
+  border-top-left-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.6875rem;
+}
+
+.map-widget-container .leaflet-control-attribution a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.campus-badge-ptn {
+  background-color: var(--color-ptn-bg);
+  color: var(--color-ptn-fg);
+  border: 1px solid var(--color-ptn-border);
+}
+
+.campus-badge-pts {
+  background-color: var(--color-pts-bg);
+  color: var(--color-pts-fg);
+  border: 1px solid var(--color-pts-border);
+}
+
+.campus-badge-sample {
+  background-color: var(--color-pts-bg);
+  color: var(--color-pts-fg);
+  border: 1px solid var(--color-pts-border);
+}
+
+.map-widget-container .leaflet-container a.campus-popup-primary {
+  background-color: var(--color-brand);
+  color: var(--color-brand-fg);
+  border: 1px solid transparent;
+}
+
+.map-widget-container .leaflet-container a.campus-popup-secondary {
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+  border: 1.5px solid var(--color-brand);
+}
+
+.map-widget-container .leaflet-container a.campus-popup-secondary:hover {
+  background-color: var(--color-brand-tint);
+}
+
+.map-widget-container .leaflet-container a.campus-popup-link {
+  color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
  * Print Light Mode (@media print)
  * ============================================================================ */
 
@@ -332,6 +583,12 @@
     --color-border: var(--ubsi-border-light);
     --color-danger: var(--ubsi-danger-light);
     --color-success: var(--ubsi-success-light);
+    --color-ptn-bg: var(--ubsi-ptn-bg-light);
+    --color-ptn-fg: var(--ubsi-ptn-fg-light);
+    --color-ptn-border: var(--ubsi-ptn-border-light);
+    --color-pts-bg: var(--ubsi-pts-bg-light);
+    --color-pts-fg: var(--ubsi-pts-fg-light);
+    --color-pts-border: var(--ubsi-pts-border-light);
     background-color: var(--ubsi-bg-light);
     color: var(--ubsi-text-light);
     accent-color: var(--ubsi-brand-light);
@@ -368,6 +625,29 @@
   }
 
   .nav-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .map-widget-container .leaflet-popup-content-wrapper,
+  .map-widget-container .leaflet-popup-tip,
+  .map-widget-container .leaflet-tooltip,
+  .map-widget-container .leaflet-tooltip.ubsi-benchmark-tooltip,
+  .map-widget-container .leaflet-bar,
+  .map-widget-container .leaflet-control-attribution,
+  .campus-badge,
+  .campus-kpi-card,
+  .map-widget-container .leaflet-container a.campus-popup-primary,
+  .map-widget-container .leaflet-container a.campus-popup-secondary {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .map-widget-container .leaflet-control-zoom a {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .map-widget-container .leaflet-tooltip.ubsi-benchmark-tooltip {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
