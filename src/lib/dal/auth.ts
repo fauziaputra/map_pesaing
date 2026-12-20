@@ -1,13 +1,22 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
+import {
+  evaluateSessionMeta,
+  SESSION_META_COOKIE_NAME,
+} from "@/lib/security/session-timeout";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
 export interface AuthContext {
   user: User;
   profile: Tables<"profiles">;
+  sessionMeta: {
+    startedAt: number;
+    lastActivity: number;
+  };
 }
 
 export const getCurrentUserWithProfile = cache(
@@ -22,6 +31,19 @@ export const getCurrentUserWithProfile = cache(
       return null;
     }
 
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const sessionId = claimsData?.claims?.session_id;
+    if (!sessionId) {
+      return null;
+    }
+
+    const cookieStore = await cookies();
+    const rawMeta = cookieStore.get(SESSION_META_COOKIE_NAME)?.value;
+    const evaluation = await evaluateSessionMeta(rawMeta, sessionId);
+    if (!evaluation.valid) {
+      return null;
+    }
+
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("*")
@@ -32,7 +54,14 @@ export const getCurrentUserWithProfile = cache(
       return null;
     }
 
-    return { user, profile };
+    return {
+      user,
+      profile,
+      sessionMeta: {
+        startedAt: evaluation.meta.startedAt,
+        lastActivity: evaluation.meta.lastActivity,
+      },
+    };
   },
 );
 
