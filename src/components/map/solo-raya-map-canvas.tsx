@@ -19,9 +19,19 @@ import {
 const DEFAULT_MAP_CENTER: [number, number] = [-7.5476, 110.8248];
 const DEFAULT_MAP_ZOOM = 12;
 
+const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim() ?? "";
+
+function buildCartoTileUrl(theme: EffectiveTheme): string {
+  const style = theme === "dark" ? "dark_all" : "light_all";
+  const baseUrl = `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`;
+  return CARTO_API_KEY
+    ? `${baseUrl}?key=${encodeURIComponent(CARTO_API_KEY)}`
+    : baseUrl;
+}
+
 const TILE_LAYER_URLS: Record<EffectiveTheme, string> = {
-  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  light: buildCartoTileUrl("light"),
+  dark: buildCartoTileUrl("dark"),
 };
 
 const TILE_ATTRIBUTION =
