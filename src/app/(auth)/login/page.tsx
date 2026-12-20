@@ -1,10 +1,21 @@
 import type { Metadata } from "next";
-import { Compass, Lock } from "lucide-react";
+import { Clock, Compass, Lock } from "lucide-react";
 import { LoginForm } from "@/app/(auth)/login/_components/login-form";
+import {
+  sanitizeSessionExpiredReason,
+  type SessionExpiredReason,
+} from "@/lib/security/session-timeout";
 import { sanitizeNextPath } from "@/lib/validations/auth";
 
 export const metadata: Metadata = {
   title: "Masuk",
+};
+
+const SESSION_EXPIRED_MESSAGES: Record<SessionExpiredReason, string> = {
+  idle: "Sesi Anda telah berakhir otomatis karena tidak ada aktivitas selama 60 menit. Silakan masuk kembali.",
+  max_age:
+    "Masa berlaku sesi login Anda (24 jam) telah habis. Silakan masuk kembali untuk melanjutkan.",
+  session_expired: "Sesi Anda telah berakhir. Silakan masuk kembali.",
 };
 
 export default async function LoginPage({
@@ -13,6 +24,11 @@ export default async function LoginPage({
   const params = await searchParams;
   const rawNext = Array.isArray(params.next) ? params.next[0] : params.next;
   const nextPath = sanitizeNextPath(rawNext);
+  const rawReason = Array.isArray(params.reason)
+    ? params.reason[0]
+    : params.reason;
+  const reason = sanitizeSessionExpiredReason(rawReason);
+  const reasonMessage = reason ? SESSION_EXPIRED_MESSAGES[reason] : null;
 
   return (
     <main className="flex flex-1 flex-col items-center px-4 pt-8 pb-12 sm:pt-16">
@@ -51,6 +67,20 @@ export default async function LoginPage({
             wilayah Solo Raya.
           </p>
         </div>
+
+        {reasonMessage ? (
+          <div
+            role="status"
+            className="mb-5 flex items-start gap-2.5 rounded-lg border border-[var(--color-border)] px-3.5 py-3 text-sm text-[var(--color-text)]"
+            style={{ backgroundColor: "var(--color-brand-tint)" }}
+          >
+            <Clock
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-brand)]"
+              aria-hidden="true"
+            />
+            <span>{reasonMessage}</span>
+          </div>
+        ) : null}
 
         <LoginForm nextPath={nextPath} />
 

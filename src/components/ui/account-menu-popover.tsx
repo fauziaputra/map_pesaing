@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { ChevronDown, LogOut, ShieldCheck, User } from "lucide-react";
+import { broadcastLogoutToOtherTabs } from "@/components/ui/session-timeout-guard";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
 import type { Tables } from "@/types/database";
 
@@ -38,6 +39,8 @@ export function AccountMenuPopover({ profile }: AccountMenuPopoverProps) {
     } catch {
       // Tetap arahkan ke /login walau jaringan terputus agar sesi lokal dibersihkan
     } finally {
+      // Siarkan setelah logout server selesai agar tab lain ikut keluar tanpa memantul dari /login
+      broadcastLogoutToOtherTabs();
       // Sengaja full document reload agar memori & Router Cache klien bersih total setelah Clear-Site-Data
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/login");
