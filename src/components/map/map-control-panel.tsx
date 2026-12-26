@@ -101,7 +101,7 @@ export function MapControlPanel({
             Filter &amp; Daftar Kampus
           </h2>
           <p className="text-xs text-[var(--color-muted)]">
-            Wilayah Solo Raya - Benchmark UBSI
+            Wilayah Solo Raya
           </p>
         </div>
 
