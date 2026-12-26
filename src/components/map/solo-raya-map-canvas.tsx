@@ -1,10 +1,20 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useSyncExternalStore } from "react";
-import { MapContainer, Marker, Popup, TileLayer, Tooltip } from "react-leaflet";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import type { Marker as LeafletMarker } from "leaflet";
+import {
+  Circle,
+  MapContainer,
+  Marker,
+  Popup,
+  TileLayer,
+  Tooltip,
+  useMap,
+} from "react-leaflet";
 import { CampusPopupContent } from "@/components/map/campus-popup-content";
 import { getCampusMarkerIcon } from "@/components/map/map-icons";
+import type { RadiusKm } from "@/components/map/map-control-panel";
 import type { MapCampusItem } from "@/lib/dal/campuses";
 import {
   getEffectiveTheme,
@@ -20,6 +30,7 @@ const DEFAULT_MAP_CENTER: [number, number] = [
   -7.54845208905361, 110.83016643280881,
 ];
 const DEFAULT_MAP_ZOOM = 12;
+const SELECTED_CAMPUS_ZOOM = 14;
 
 const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim() ?? "";
 
@@ -99,13 +110,93 @@ function getSystemDarkServerSnapshot(): boolean {
   return false;
 }
 
-export interface SoloRayaMapCanvasProps {
+interface MapViewportControllerProps {
   campuses: MapCampusItem[];
-  selectedCampusId?: string | null;
-  radiusKm?: 0 | 3 | 5 | 10;
+  selectedCampusId: string | null;
+  selectionNonce: number;
+  markerRefs: React.RefObject<Map<string, LeafletMarker>>;
 }
 
-export function SoloRayaMapCanvas({ campuses }: SoloRayaMapCanvasProps) {
+function MapViewportController({
+  campuses,
+  selectedCampusId,
+  selectionNonce,
+  markerRefs,
+}: MapViewportControllerProps) {
+  const map = useMap();
+
+  // Pastikan ukuran kanvas peta selalu sinkron saat container berubah (mis. resize layar)
+  useEffect(() => {
+    const container = map.getContainer();
+    if (typeof ResizeObserver === "undefined" || !container) {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ animate: false });
+    });
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [map]);
+
+  // Pusatkan peta & buka pop-up marker saat pengguna memilih kampus dari daftar
+  useEffect(() => {
+    if (!selectedCampusId || selectionNonce === 0) {
+      return;
+    }
+
+    const targetCampus = campuses.find(
+      (campus) => campus.id === selectedCampusId,
+    );
+    if (!targetCampus) {
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    map.flyTo(
+      [targetCampus.latitude, targetCampus.longitude],
+      SELECTED_CAMPUS_ZOOM,
+      {
+        animate: !prefersReducedMotion,
+        duration: 0.5,
+      },
+    );
+
+    const marker = markerRefs.current?.get(targetCampus.id);
+    if (marker) {
+      marker.openPopup();
+    }
+  }, [campuses, map, markerRefs, selectedCampusId, selectionNonce]);
+
+  return null;
+}
+
+export interface SoloRayaMapCanvasProps {
+  campuses: MapCampusItem[];
+  benchmarkCampus?: MapCampusItem | null;
+  radiusKm?: RadiusKm;
+  selectedCampusId?: string | null;
+  selectionNonce?: number;
+  onSelectCampus?: (campusId: string) => void;
+}
+
+export function SoloRayaMapCanvas({
+  campuses,
+  benchmarkCampus = null,
+  radiusKm = 0,
+  selectedCampusId = null,
+  selectionNonce = 0,
+  onSelectCampus,
+}: SoloRayaMapCanvasProps) {
+  const markerRefs = useRef<Map<string, LeafletMarker>>(new Map());
+
   const preference = useSyncExternalStore(
     subscribeThemePreference,
     getThemePreferenceSnapshot,
@@ -118,10 +209,13 @@ export function SoloRayaMapCanvas({ campuses }: SoloRayaMapCanvasProps) {
   );
 
   const effectiveTheme = getEffectiveTheme(preference, systemIsDark);
-  const benchmarkCampus = campuses.find((campus) => campus.isBenchmark);
-  const center: [number, number] = benchmarkCampus
-    ? [benchmarkCampus.latitude, benchmarkCampus.longitude]
+  const resolvedBenchmark =
+    benchmarkCampus ?? campuses.find((campus) => campus.isBenchmark) ?? null;
+  const center: [number, number] = resolvedBenchmark
+    ? [resolvedBenchmark.latitude, resolvedBenchmark.longitude]
     : DEFAULT_MAP_CENTER;
+
+  const circleColor = effectiveTheme === "dark" ? "#78a9ff" : "#123b8a";
 
   return (
     <MapContainer
@@ -137,6 +231,31 @@ export function SoloRayaMapCanvas({ campuses }: SoloRayaMapCanvasProps) {
         maxZoom={19}
       />
 
+      <MapViewportController
+        campuses={campuses}
+        selectedCampusId={selectedCampusId}
+        selectionNonce={selectionNonce}
+        markerRefs={markerRefs}
+      />
+
+      {radiusKm > 0 && resolvedBenchmark ? (
+        <Circle
+          center={[resolvedBenchmark.latitude, resolvedBenchmark.longitude]}
+          radius={radiusKm * 1000}
+          pathOptions={{
+            color: circleColor,
+            fillColor: circleColor,
+            fillOpacity: 0.1,
+            weight: 2,
+            dashArray: "6 6",
+          }}
+        >
+          <Tooltip direction="center" sticky>
+            Radius {radiusKm} km dari {resolvedBenchmark.shortName}
+          </Tooltip>
+        </Circle>
+      ) : null}
+
       {campuses.map((campus) => (
         <Marker
           key={campus.id}
@@ -148,6 +267,18 @@ export function SoloRayaMapCanvas({ campuses }: SoloRayaMapCanvasProps) {
               : campus.name
           }
           zIndexOffset={campus.isBenchmark ? 1000 : 0}
+          ref={(instance) => {
+            if (instance) {
+              markerRefs.current.set(campus.id, instance);
+            } else {
+              markerRefs.current.delete(campus.id);
+            }
+          }}
+          eventHandlers={{
+            click: () => {
+              onSelectCampus?.(campus.id);
+            },
+          }}
         >
           {campus.isBenchmark ? (
             <Tooltip
