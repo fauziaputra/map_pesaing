@@ -35,6 +35,17 @@ export function buildCspHeader(nonce: string, isDev: boolean): string {
   return directives.join("; ");
 }
 
+/**
+ * Audit Issue #7 (Kondisi B):
+ * Pertahankan `require-trusted-types-for 'script'` pada header Report-Only
+ * (jangan dipromosikan ke enforced CSP dan jangan buat pass-through default policy)
+ * karena runtime audit di `/` masih mendeteksi:
+ * 1. 4 sink internal `Element.innerHTML` (TrustedHTML) pada Leaflet 1.9.4
+ *    (deteksi SVG, kontrol Zoom, Attribution, dan tombol tutup Pop-up).
+ * 2. 1 sink `TrustedScriptURL` pada dynamic chunk loader Turbopack (`next/dynamic`).
+ * Evaluasi ulang promosi setelah migrasi ke Leaflet v2 stabil / mitigasi sanitizer ketat
+ * serta setelah Recharts & fitur Admin selesai terpasang di staging.
+ */
 export function buildTrustedTypesReportOnlyHeader(): string {
   return "require-trusted-types-for 'script'; report-to csp-endpoint";
 }

@@ -1,10 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 interface SanitizedCspReport {
+  disposition?: "enforce" | "report";
   documentUri?: string;
   violatedDirective?: string;
   blockedUri?: string;
   scriptSample?: string;
+}
+
+function sanitizeDisposition(raw: unknown): "enforce" | "report" | undefined {
+  if (raw === "enforce" || raw === "report") return raw;
+  return undefined;
 }
 
 function stripQueryAndFragment(raw: unknown): string | undefined {
@@ -44,6 +50,7 @@ function extractReportEntries(payload: unknown): SanitizedCspReport[] {
           : record;
 
       entries.push({
+        disposition: sanitizeDisposition(body.disposition),
         documentUri: stripQueryAndFragment(
           body.documentURL ?? body["document-uri"] ?? record.url,
         ),
@@ -73,6 +80,7 @@ function extractReportEntries(payload: unknown): SanitizedCspReport[] {
         : record;
 
     entries.push({
+      disposition: sanitizeDisposition(body.disposition),
       documentUri: stripQueryAndFragment(
         body["document-uri"] ?? body.documentURL,
       ),
