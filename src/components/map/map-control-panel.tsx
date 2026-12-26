@@ -234,7 +234,7 @@ export function MapControlPanel({
                     htmlFor={inputId}
                     className={`map-radio-pill inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs transition-colors peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--color-brand)] ${
                       isChecked
-                        ? "border-[var(--color-brand)] bg-[var(--color-brand-tint)] font-bold text-[var(--color-brand)] underline decoration-2 underline-offset-2"
+                        ? "border-[var(--color-brand)] bg-[var(--color-brand-tint)] font-bold text-[var(--color-brand)]"
                         : "border-[var(--color-border)] bg-[var(--color-surface)] font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
                     }`}
                   >
@@ -273,7 +273,7 @@ export function MapControlPanel({
                     htmlFor={inputId}
                     className={`map-radio-pill inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-xs transition-colors peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--color-brand)] ${
                       isChecked
-                        ? "border-[var(--color-brand)] bg-[var(--color-brand-tint)] font-bold text-[var(--color-brand)] underline decoration-2 underline-offset-2"
+                        ? "border-[var(--color-brand)] bg-[var(--color-brand-tint)] font-bold text-[var(--color-brand)]"
                         : "border-[var(--color-border)] bg-[var(--color-surface)] font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
                     }`}
                   >
