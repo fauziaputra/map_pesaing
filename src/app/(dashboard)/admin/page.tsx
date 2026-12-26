@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin — Data Kampus & Analitik",
+  title: "Admin Data Kampus & Analitik",
 };
 
 export default function AdminDashboardPage() {

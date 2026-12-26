@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin — Manajemen Pengguna",
+  title: "Admin Manajemen Pengguna",
 };
 
 export default function AdminUsersPage() {

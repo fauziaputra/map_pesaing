@@ -69,7 +69,7 @@ export function CampusPopupContent({ campus }: CampusPopupContentProps) {
   );
 
   const distanceLabel = campus.isBenchmark
-    ? "0 km — Titik Benchmark"
+    ? "0 km - Titik Benchmark"
     : `${campus.distanceFromUbsiKm.toFixed(2)} km dari UBSI`;
 
   const handleDetailClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -132,7 +132,7 @@ export function CampusPopupContent({ campus }: CampusPopupContentProps) {
         {campus.isSampleData ? (
           <p className="campus-badge campus-badge-sample inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium">
             <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Data Sampel — Siap Diperbarui via Admin</span>
+            <span>Data Sampel - Siap Diperbarui via Admin</span>
           </p>
         ) : null}
       </header>

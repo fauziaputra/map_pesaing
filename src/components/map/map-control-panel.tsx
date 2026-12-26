@@ -101,7 +101,7 @@ export function MapControlPanel({
             Filter &amp; Daftar Kampus
           </h2>
           <p className="text-xs text-[var(--color-muted)]">
-            Wilayah Solo Raya — Benchmark UBSI
+            Wilayah Solo Raya - Benchmark UBSI
           </p>
         </div>
 
@@ -191,7 +191,7 @@ export function MapControlPanel({
                   aria-label={
                     option.label === option.fullName
                       ? option.label
-                      : `${option.label} — ${option.fullName}`
+                      : `${option.label} - ${option.fullName}`
                   }
                   onClick={() => onToggleProgram(option.value)}
                   className={`map-filter-toggle inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors ${
