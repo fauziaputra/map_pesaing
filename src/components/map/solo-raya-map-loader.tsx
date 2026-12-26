@@ -13,6 +13,22 @@ const SoloRayaMapCanvasDynamic = dynamic(
   },
 );
 
-export function SoloRayaMapLoader(props: SoloRayaMapCanvasProps) {
-  return <SoloRayaMapCanvasDynamic {...props} />;
+export function SoloRayaMapLoader({
+  campuses,
+  benchmarkCampus,
+  radiusKm,
+  selectedCampusId,
+  selectionNonce,
+  onSelectCampus,
+}: SoloRayaMapCanvasProps) {
+  return (
+    <SoloRayaMapCanvasDynamic
+      campuses={campuses}
+      benchmarkCampus={benchmarkCampus}
+      radiusKm={radiusKm}
+      selectedCampusId={selectedCampusId}
+      selectionNonce={selectionNonce}
+      onSelectCampus={onSelectCampus}
+    />
+  );
 }

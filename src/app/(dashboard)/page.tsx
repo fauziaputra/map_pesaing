@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { preconnect } from "react-dom";
 import { AlertTriangle } from "lucide-react";
-import { SoloRayaMapLoader } from "@/components/map/solo-raya-map-loader";
+import { SoloRayaMapShell } from "@/components/map/solo-raya-map-shell";
 import { getMapCampuses } from "@/lib/dal/campuses";
 
 export const metadata: Metadata = {
@@ -45,7 +45,7 @@ export default async function MapHomePage() {
         Peta Interaktif Kompetitor UBSI Surakarta Wilayah Solo Raya
       </h1>
       <h2 className="visually-hidden">Sebaran Kampus Solo Raya</h2>
-      <SoloRayaMapLoader campuses={result.campuses} />
+      <SoloRayaMapShell campuses={result.campuses} />
     </main>
   );
 }
