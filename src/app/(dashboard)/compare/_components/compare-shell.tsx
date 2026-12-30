@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Info, X } from "lucide-react";
 import { CompareChartsLoader } from "@/app/(dashboard)/compare/_components/compare-charts-loader";
 import { CompareIdentityCards } from "@/app/(dashboard)/compare/_components/compare-identity-cards";
+import { CompareMetricsTable } from "@/app/(dashboard)/compare/_components/compare-metrics-table";
+import { CompareProgramsTable } from "@/app/(dashboard)/compare/_components/compare-programs-table";
 import { CompareSelectorBar } from "@/app/(dashboard)/compare/_components/compare-selector-bar";
 import type { CompareCampusItem } from "@/lib/compare/metrics";
 
@@ -192,7 +194,31 @@ export function CompareShell({
         <CompareChartsLoader campusA={campusA} campusB={campusB} />
       </section>
 
-      {/* Slot Issue #15 (Compare 4/5): Tabel Perbandingan Utama & Breakdown Prodi Irisan */}
+      <section
+        aria-labelledby="compare-metrics-heading"
+        className="flex flex-col gap-3"
+      >
+        <h2
+          id="compare-metrics-heading"
+          className="text-lg font-semibold text-[var(--color-text)]"
+        >
+          Tabel Perbandingan Metrik Lengkap
+        </h2>
+        <CompareMetricsTable campusA={campusA} campusB={campusB} />
+      </section>
+
+      <section
+        aria-labelledby="compare-programs-heading"
+        className="flex flex-col gap-3"
+      >
+        <h2
+          id="compare-programs-heading"
+          className="text-lg font-semibold text-[var(--color-text)]"
+        >
+          Perbandingan Breakdown Prodi Irisan
+        </h2>
+        <CompareProgramsTable campusA={campusA} campusB={campusB} />
+      </section>
     </div>
   );
 }
