@@ -707,12 +707,12 @@
  * Print Light Mode (@media print)
  * ============================================================================ */
 
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 12mm;
-  }
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
 
+@media print {
   :root,
   body {
     color-scheme: only light !important;
@@ -737,6 +737,11 @@
     background-color: var(--ubsi-bg-light);
     color: var(--ubsi-text-light);
     accent-color: var(--ubsi-brand-light);
+  }
+
+  body {
+    margin: 0 !important;
+    padding: 12mm !important;
   }
 
   .no-print {
