@@ -700,6 +700,11 @@
  * ============================================================================ */
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
   :root,
   body {
     color-scheme: only light !important;
@@ -718,6 +723,9 @@
     --color-pts-bg: var(--ubsi-pts-bg-light);
     --color-pts-fg: var(--ubsi-pts-fg-light);
     --color-pts-border: var(--ubsi-pts-border-light);
+    --color-brand-tint: color-mix(in oklab, var(--ubsi-brand-light) 10%, var(--ubsi-surface-light));
+    --color-danger-tint: color-mix(in oklab, var(--ubsi-danger-light) 10%, var(--ubsi-surface-light));
+    --color-surface-subtle: #f1f5f9;
     background-color: var(--ubsi-bg-light);
     color: var(--ubsi-text-light);
     accent-color: var(--ubsi-brand-light);
@@ -725,6 +733,57 @@
 
   .no-print {
     display: none !important;
+  }
+
+  .no-print-collapse {
+    display: none !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .recharts-wrapper,
+  .campus-badge,
+  .campus-badge-ptn,
+  .campus-badge-pts {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .responsive-table-region {
+    overflow: visible !important;
+    border-color: var(--ubsi-border-light) !important;
+  }
+
+  .responsive-table thead {
+    display: table-header-group !important;
+  }
+
+  .responsive-table tbody {
+    display: table-row-group !important;
+    padding: 0 !important;
+  }
+
+  .responsive-table tbody tr {
+    display: table-row !important;
+    border: none !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .responsive-table tbody th[scope="row"],
+  .responsive-table tbody td {
+    display: table-cell !important;
+    padding: 0.45rem 0.625rem !important;
+    background-color: transparent !important;
+    border-bottom: none !important;
+  }
+
+  .responsive-table tbody td::before {
+    content: none !important;
   }
 }
 

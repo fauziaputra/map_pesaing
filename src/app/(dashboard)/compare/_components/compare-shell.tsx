@@ -8,6 +8,8 @@ import { CompareIdentityCards } from "@/app/(dashboard)/compare/_components/comp
 import { CompareMetricsTable } from "@/app/(dashboard)/compare/_components/compare-metrics-table";
 import { CompareProgramsTable } from "@/app/(dashboard)/compare/_components/compare-programs-table";
 import { CompareSelectorBar } from "@/app/(dashboard)/compare/_components/compare-selector-bar";
+import { PrintReportButton } from "@/components/ui/print-report-button";
+import { PrintReportHeader } from "@/components/ui/print-report-header";
 import type { CompareCampusItem } from "@/lib/compare/metrics";
 
 export interface CompareShellProps {
@@ -15,6 +17,7 @@ export interface CompareShellProps {
   initialBaseSlug: string;
   initialTargetSlug: string;
   wasFallbackApplied: boolean;
+  printedAtLabel: string;
 }
 
 export function CompareShell({
@@ -22,6 +25,7 @@ export function CompareShell({
   initialBaseSlug,
   initialTargetSlug,
   wasFallbackApplied,
+  printedAtLabel,
 }: CompareShellProps) {
   const router = useRouter();
 
@@ -128,7 +132,13 @@ export function CompareShell({
         Menampilkan perbandingan {campusA.name} dengan {campusB.name}
       </div>
 
-      <header className="flex flex-col gap-1.5">
+      <PrintReportHeader
+        reportTitle="Laporan Perbandingan Kampus Head-to-Head"
+        reportSubtitle={`${campusA.name} vs ${campusB.name}`}
+        printedAtLabel={printedAtLabel}
+      />
+
+      <header className="no-print flex flex-col gap-1.5">
         <h1
           id="main-heading"
           tabIndex={-1}
@@ -177,6 +187,7 @@ export function CompareShell({
         onSwap={handleSwap}
         onResetBenchmark={handleResetBenchmark}
         showResetBenchmark={showResetBenchmark}
+        actionsSlot={<PrintReportButton />}
       />
 
       <CompareIdentityCards campusA={campusA} campusB={campusB} />
