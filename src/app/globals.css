@@ -584,6 +584,118 @@
 }
 
 /* ============================================================================
+ * Tabel Responsif Semantik (@container < 600px -> Kartu Bertumpuk)
+ * ============================================================================ */
+
+.responsive-table-region {
+  container-type: inline-size;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.responsive-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--color-text);
+}
+
+.responsive-table caption {
+  padding: 0.875rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface-subtle);
+}
+
+.responsive-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  background-color: var(--color-surface-subtle);
+  border-bottom: 1.5px solid var(--color-border);
+}
+
+.responsive-table tbody tr {
+  border-bottom: 1px solid color-mix(in oklab, var(--color-border) 45%, transparent);
+}
+
+.responsive-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.responsive-table tbody th[scope="row"] {
+  padding: 0.875rem 1rem;
+  font-weight: 600;
+  vertical-align: top;
+  color: var(--color-text);
+}
+
+.responsive-table tbody td {
+  padding: 0.875rem 1rem;
+  vertical-align: top;
+}
+
+@container (width < 600px) {
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .responsive-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: 0.625rem;
+    background-color: var(--color-surface);
+    overflow: hidden;
+  }
+
+  .responsive-table tbody th[scope="row"] {
+    display: block;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--color-surface-subtle);
+    border-bottom: 1px solid color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+
+  .responsive-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 42%) 1fr;
+    gap: 0.5rem;
+    align-items: start;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px dashed color-mix(in oklab, var(--color-border) 35%, transparent);
+  }
+
+  .responsive-table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .responsive-table tbody td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+}
+
+/* ============================================================================
  * Print Light Mode (@media print)
  * ============================================================================ */
 
@@ -627,6 +739,8 @@
   }
 
   .surface-card,
+  .responsive-table-region,
+  .responsive-table tbody tr,
   .account-popover,
   .notice-banner,
   button,
