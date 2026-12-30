@@ -584,6 +584,14 @@
 }
 
 /* ============================================================================
+ * Kartu Grafik Recharts (Containment layar, bebas clipping saat cetak)
+ * ============================================================================ */
+
+.chart-card {
+  contain: layout style paint;
+}
+
+/* ============================================================================
  * Tabel Responsif Semantik (@container < 600px -> Kartu Bertumpuk)
  * ============================================================================ */
 
@@ -744,7 +752,31 @@
     page-break-inside: avoid;
   }
 
+  /* Pastikan grafik Recharts muat utuh di A4 Portrait tanpa terpotong */
+  .chart-card {
+    contain: none !important;
+    overflow: visible !important;
+  }
+
+  .chart-card-canvas {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .print-chart-wrapper .recharts-wrapper {
+    max-width: 100% !important;
+    height: auto !important;
+    margin-inline: auto !important;
+  }
+
+  .print-chart-wrapper svg.recharts-surface {
+    display: block !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
   .recharts-wrapper,
+  .chart-legend-swatch,
   .campus-badge,
   .campus-badge-ptn,
   .campus-badge-pts {

@@ -27,10 +27,7 @@ export function AccessibleChartCard({
   children,
 }: AccessibleChartCardProps) {
   return (
-    <figure
-      className="surface-card print-avoid-break m-0 flex flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
-      style={{ contain: "layout style paint" }}
-    >
+    <figure className="chart-card surface-card print-avoid-break m-0 flex flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
       <figcaption className="flex flex-col gap-1">
         <h3 className="text-base font-semibold text-[var(--color-text)]">
           {title}
@@ -44,7 +41,7 @@ export function AccessibleChartCard({
         </div>
       ) : (
         <div
-          className="h-[280px] w-full min-w-0"
+          className="chart-card-canvas h-[280px] w-full min-w-0"
           role="img"
           aria-label={title}
         >
