@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowLeft, GitCompareArrows } from "lucide-react";
 import { CompareShell } from "@/app/(dashboard)/compare/_components/compare-shell";
 import { resolveCompareSelection } from "@/lib/compare/metrics";
 import { getComparableCampuses } from "@/lib/dal/compare";
+import { formatJakartaDateNow } from "@/lib/utils/temporal";
 
 function pickSingleParam(
   value: string | string[] | undefined,
@@ -47,9 +48,10 @@ export async function generateMetadata({
 export default async function ComparePage({
   searchParams,
 }: PageProps<"/compare">) {
-  const [params, result] = await Promise.all([
+  const [params, result, printedAtLabel] = await Promise.all([
     searchParams,
     getComparableCampuses(),
+    formatJakartaDateNow(),
   ]);
 
   if (!result.ok) {
@@ -124,6 +126,7 @@ export default async function ComparePage({
         initialBaseSlug={campusA.slug}
         initialTargetSlug={campusB.slug}
         wasFallbackApplied={wasFallbackApplied}
+        printedAtLabel={printedAtLabel}
       />
     </main>
   );

@@ -5,7 +5,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -15,6 +14,10 @@ import {
 } from "recharts";
 import { AccessibleChartCard } from "@/components/charts/accessible-chart-card";
 import type { CompareCampusItem } from "@/lib/compare/metrics";
+
+// Dimensi eksak untuk A4 Portrait (margin 12mm -> area konten ~670px) tanpa ResponsiveContainer
+const PRINT_CHART_WIDTH = 600;
+const PRINT_CHART_HEIGHT = 215;
 
 const integerFmt = new Intl.NumberFormat("id-ID");
 const compactFmt = new Intl.NumberFormat("id-ID", {
@@ -119,6 +122,115 @@ function CompareTooltipContent({
   );
 }
 
+interface CompareBarChartPairProps {
+  data: CompareBarDatum[];
+  labelA: string;
+  labelB: string;
+  unit: "integer" | "percent";
+  prefersReducedMotion: boolean;
+}
+
+/**
+ * Merender grafik responsif untuk layar (`print:hidden`) sekaligus grafik SVG berdimensi A4
+ * deterministik untuk cetak (`hidden print:flex`) agar tidak pernah terpotong atau collapse
+ * oleh inner div 0x0 milik ResponsiveContainer saat Print Preview.
+ */
+function CompareBarChartPair({
+  data,
+  labelA,
+  labelB,
+  unit,
+  prefersReducedMotion,
+}: CompareBarChartPairProps) {
+  const formatYAxis = (value: number) =>
+    unit === "percent" ? `${value}%` : compactFmt.format(value);
+
+  const chartCore = (isPrintVariant: boolean) => (
+    <BarChart
+      width={isPrintVariant ? PRINT_CHART_WIDTH : undefined}
+      height={isPrintVariant ? PRINT_CHART_HEIGHT : undefined}
+      data={data}
+      margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
+      barGap={6}
+    >
+      <CartesianGrid
+        strokeDasharray="3 3"
+        stroke="var(--color-border)"
+        strokeOpacity={0.35}
+        vertical={false}
+      />
+      <XAxis
+        dataKey="metric"
+        tick={{ fill: "var(--color-muted)", fontSize: 12 }}
+        axisLine={{ stroke: "var(--color-border)" }}
+        tickLine={false}
+      />
+      <YAxis
+        width={56}
+        tick={{ fill: "var(--color-muted)", fontSize: 12 }}
+        axisLine={false}
+        tickLine={false}
+        tickFormatter={formatYAxis}
+      />
+      {!isPrintVariant ? (
+        <Tooltip
+          cursor={{ fill: "var(--color-surface-subtle)" }}
+          content={(props) => <CompareTooltipContent {...props} unit={unit} />}
+        />
+      ) : null}
+      <Bar
+        dataKey="valueA"
+        name={labelA}
+        fill="var(--color-brand)"
+        radius={[6, 6, 0, 0]}
+        maxBarSize={48}
+        isAnimationActive={!isPrintVariant && !prefersReducedMotion}
+      />
+      <Bar
+        dataKey="valueB"
+        name={labelB}
+        fill="var(--color-ptn-border)"
+        radius={[6, 6, 0, 0]}
+        maxBarSize={48}
+        isAnimationActive={!isPrintVariant && !prefersReducedMotion}
+      />
+    </BarChart>
+  );
+
+  return (
+    <div className="flex h-full w-full flex-col gap-2">
+      <div className="min-h-0 flex-1 print:hidden">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+          {chartCore(false)}
+        </ResponsiveContainer>
+      </div>
+
+      <div className="print-chart-wrapper hidden w-full justify-center print:flex">
+        {chartCore(true)}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs font-medium text-[var(--color-text)]">
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="chart-legend-swatch inline-block h-3 w-3 shrink-0 rounded-xs"
+            style={{ backgroundColor: "var(--color-brand)" }}
+          />
+          <span>{labelA}</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="chart-legend-swatch inline-block h-3 w-3 shrink-0 rounded-xs"
+            style={{ backgroundColor: "var(--color-ptn-border)" }}
+          />
+          <span>{labelB}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export interface CompareChartsProps {
   campusA: CompareCampusItem;
   campusB: CompareCampusItem;
@@ -187,8 +299,8 @@ export function CompareCharts({ campusA, campusB }: CompareChartsProps) {
   const tableHeaders = ["Platform", campusA.shortName, campusB.shortName];
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <div className="lg:col-span-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 print:grid-cols-1">
+      <div className="lg:col-span-2 print:col-span-1">
         <AccessibleChartCard
           title="Perbandingan Followers Lintas Platform"
           description={`Jumlah pengikut akun resmi Instagram, TikTok, dan YouTube antara ${campusA.shortName} dan ${campusB.shortName}.`}
@@ -204,56 +316,13 @@ export function CompareCharts({ campusA, campusB }: CompareChartsProps) {
           isEmpty={isFollowersEmpty}
           emptyMessage="Belum ada data followers media sosial untuk kedua kampus."
         >
-          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <BarChart
-              data={followersData}
-              margin={{ top: 12, right: 12, left: 4, bottom: 8 }}
-              barGap={6}
-            >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="var(--color-border)"
-                strokeOpacity={0.35}
-                vertical={false}
-              />
-              <XAxis
-                dataKey="metric"
-                tick={{ fill: "var(--color-muted)", fontSize: 12 }}
-                axisLine={{ stroke: "var(--color-border)" }}
-                tickLine={false}
-              />
-              <YAxis
-                width={56}
-                tick={{ fill: "var(--color-muted)", fontSize: 12 }}
-                axisLine={false}
-                tickLine={false}
-                tickFormatter={(value: number) => compactFmt.format(value)}
-              />
-              <Tooltip
-                cursor={{ fill: "var(--color-surface-subtle)" }}
-                content={(props) => (
-                  <CompareTooltipContent {...props} unit="integer" />
-                )}
-              />
-              <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
-              <Bar
-                dataKey="valueA"
-                name={campusA.shortName}
-                fill="var(--color-brand)"
-                radius={[6, 6, 0, 0]}
-                maxBarSize={48}
-                isAnimationActive={!prefersReducedMotion}
-              />
-              <Bar
-                dataKey="valueB"
-                name={campusB.shortName}
-                fill="var(--color-ptn-border)"
-                radius={[6, 6, 0, 0]}
-                maxBarSize={48}
-                isAnimationActive={!prefersReducedMotion}
-              />
-            </BarChart>
-          </ResponsiveContainer>
+          <CompareBarChartPair
+            data={followersData}
+            labelA={campusA.shortName}
+            labelB={campusB.shortName}
+            unit="integer"
+            prefersReducedMotion={prefersReducedMotion}
+          />
         </AccessibleChartCard>
       </div>
 
@@ -272,56 +341,13 @@ export function CompareCharts({ campusA, campusB }: CompareChartsProps) {
         isEmpty={isViewsEmpty}
         emptyMessage="Belum ada data views Reels Instagram maupun Video TikTok."
       >
-        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-          <BarChart
-            data={viewsData}
-            margin={{ top: 12, right: 12, left: 4, bottom: 8 }}
-            barGap={6}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="var(--color-border)"
-              strokeOpacity={0.35}
-              vertical={false}
-            />
-            <XAxis
-              dataKey="metric"
-              tick={{ fill: "var(--color-muted)", fontSize: 12 }}
-              axisLine={{ stroke: "var(--color-border)" }}
-              tickLine={false}
-            />
-            <YAxis
-              width={56}
-              tick={{ fill: "var(--color-muted)", fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(value: number) => compactFmt.format(value)}
-            />
-            <Tooltip
-              cursor={{ fill: "var(--color-surface-subtle)" }}
-              content={(props) => (
-                <CompareTooltipContent {...props} unit="integer" />
-              )}
-            />
-            <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
-            <Bar
-              dataKey="valueA"
-              name={campusA.shortName}
-              fill="var(--color-brand)"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={48}
-              isAnimationActive={!prefersReducedMotion}
-            />
-            <Bar
-              dataKey="valueB"
-              name={campusB.shortName}
-              fill="var(--color-ptn-border)"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={48}
-              isAnimationActive={!prefersReducedMotion}
-            />
-          </BarChart>
-        </ResponsiveContainer>
+        <CompareBarChartPair
+          data={viewsData}
+          labelA={campusA.shortName}
+          labelB={campusB.shortName}
+          unit="integer"
+          prefersReducedMotion={prefersReducedMotion}
+        />
       </AccessibleChartCard>
 
       <AccessibleChartCard
@@ -339,56 +365,13 @@ export function CompareCharts({ campusA, campusB }: CompareChartsProps) {
         isEmpty={isErEmpty}
         emptyMessage="Belum ada data Engagement Rate untuk kedua kampus."
       >
-        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-          <BarChart
-            data={erData}
-            margin={{ top: 12, right: 12, left: 4, bottom: 8 }}
-            barGap={6}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="var(--color-border)"
-              strokeOpacity={0.35}
-              vertical={false}
-            />
-            <XAxis
-              dataKey="metric"
-              tick={{ fill: "var(--color-muted)", fontSize: 12 }}
-              axisLine={{ stroke: "var(--color-border)" }}
-              tickLine={false}
-            />
-            <YAxis
-              width={56}
-              tick={{ fill: "var(--color-muted)", fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(value: number) => `${value}%`}
-            />
-            <Tooltip
-              cursor={{ fill: "var(--color-surface-subtle)" }}
-              content={(props) => (
-                <CompareTooltipContent {...props} unit="percent" />
-              )}
-            />
-            <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
-            <Bar
-              dataKey="valueA"
-              name={campusA.shortName}
-              fill="var(--color-brand)"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={48}
-              isAnimationActive={!prefersReducedMotion}
-            />
-            <Bar
-              dataKey="valueB"
-              name={campusB.shortName}
-              fill="var(--color-ptn-border)"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={48}
-              isAnimationActive={!prefersReducedMotion}
-            />
-          </BarChart>
-        </ResponsiveContainer>
+        <CompareBarChartPair
+          data={erData}
+          labelA={campusA.shortName}
+          labelB={campusB.shortName}
+          unit="percent"
+          prefersReducedMotion={prefersReducedMotion}
+        />
       </AccessibleChartCard>
     </div>
   );
