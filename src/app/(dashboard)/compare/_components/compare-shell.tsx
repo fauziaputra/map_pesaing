@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Info, X } from "lucide-react";
+import { CompareChartsLoader } from "@/app/(dashboard)/compare/_components/compare-charts-loader";
 import { CompareIdentityCards } from "@/app/(dashboard)/compare/_components/compare-identity-cards";
 import { CompareSelectorBar } from "@/app/(dashboard)/compare/_components/compare-selector-bar";
 import type { CompareCampusItem } from "@/lib/compare/metrics";
@@ -178,7 +179,18 @@ export function CompareShell({
 
       <CompareIdentityCards campusA={campusA} campusB={campusB} />
 
-      {/* Slot Issue #14 (Compare 3/5): Visualisasi Grafik Perbandingan Recharts */}
+      <section
+        aria-labelledby="compare-charts-heading"
+        className="flex flex-col gap-3"
+      >
+        <h2
+          id="compare-charts-heading"
+          className="text-lg font-semibold text-[var(--color-text)]"
+        >
+          Visualisasi Perbandingan Media Sosial
+        </h2>
+        <CompareChartsLoader campusA={campusA} campusB={campusB} />
+      </section>
 
       {/* Slot Issue #15 (Compare 4/5): Tabel Perbandingan Utama & Breakdown Prodi Irisan */}
     </div>
